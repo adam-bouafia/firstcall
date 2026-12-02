@@ -23,7 +23,9 @@ Licensed under Apache 2.0.
 
 ## Architecture
 
-![Architecture](docs/architecture.png)
+[![Architecture](diagrams/architecture.png)](https://adam-bouafia.github.io/firstcall/diagrams/#architecture)
+
+Click the diagram for the [interactive version](https://adam-bouafia.github.io/firstcall/diagrams/#architecture): every box opens its code.
 
 FirstCall ships as a Helm chart. Prometheus scrapes it, Alertmanager calls it, Grafana shows cost
 and latency per model, and GitHub Actions runs every change against a disposable kind cluster
@@ -31,7 +33,7 @@ with real failures. Everything that crosses the trust boundary to the model is r
 
 ## How an incident is handled
 
-![Workflow](docs/workflow.png)
+[![Incident loop](diagrams/incident-loop.png)](https://adam-bouafia.github.io/firstcall/diagrams/#incident-loop)
 
 1. **Trigger** - a scan every 15 s, or immediately when Alertmanager fires.
 2. **Snapshot** - spec, states, events, logs, metrics and the diff of the last rollout. Env var
@@ -205,6 +207,7 @@ deploy/monitoring/ kube-prometheus-stack values wired to FirstCall
 bench/             scoring harness, k8sgpt baseline, recorded results
 scenarios/         baseline/, manifests/ (break), fixes/ (repair), fixtures/ (snapshots + ground truth)
 scripts/           cluster setup, break, capture, e2e, secret creation
+diagrams/          architecture and incident loop: Mermaid source, PNG, SVG, interactive index.html
 docs/              architecture decisions, benchmark, local setup
 ```
 

@@ -1,0 +1,34 @@
+---
+title: "FirstCall: from broken pod to closed incident"
+---
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"arial","fontSize":"15px"},"flowchart":{"nodeSpacing":30,"rankSpacing":45}}}%%
+graph LR
+  T["1 Trigger<br/>scan every 15 s,<br/>or instantly when<br/>Alertmanager fires"]
+  C["2 Snapshot<br/>spec, states, events,<br/>logs, metrics, diff of<br/>the last rollout<br/>(env var names only)"]
+  R["3 Redact<br/>keys, JWTs, tokens,<br/>credentials, emails, IPs"]
+  D["4 Diagnose<br/>one call to an open model:<br/>cause, confidence,<br/>quoted evidence,<br/>next command, fix"]
+  G{"5 Guard<br/>next command on the<br/>read-only allow-list?"}
+  I["6 Investigate<br/>run it, redact output,<br/>send back for a<br/>sharper diagnosis"]
+  P["7 Publish<br/>Kubernetes Event, /metrics,<br/>Grafana, Telegram/Slack,<br/>console timeline"]
+  F["8 Fix<br/>one allow-listed command,<br/>server dry run,<br/>a person approves"]
+  V["9 Verify<br/>two healthy scans,<br/>time to resolve recorded"]
+
+  T --> C --> R --> D --> G
+  G -- "yes" --> I --> P
+  G -- "no: never run" --> P
+  P --> F --> V
+  V -. "next incident" .-> T
+
+  style R fill:#e6f6e6,stroke:#2e7d32
+  style G fill:#fff1d6,stroke:#c77700
+  style F fill:#fff1d6,stroke:#c77700
+
+  click T href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/engine.py" _blank
+  click C href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/k8s/cluster.py" _blank
+  click R href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/redact.py" _blank
+  click D href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/diagnose.py" _blank
+  click G href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/safety.py" _blank
+  click I href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/investigate.py" _blank
+  click P href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/notify.py" _blank
+  click F href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/remediate.py" _blank
+  click V href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/store.py" _blank

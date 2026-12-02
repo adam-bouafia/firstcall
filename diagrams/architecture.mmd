@@ -1,0 +1,55 @@
+---
+title: "FirstCall: one Helm chart, the CNCF stack teams already run"
+---
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"arial","fontSize":"15px"},"flowchart":{"nodeSpacing":35,"rankSpacing":55}}}%%
+graph LR
+  CI["GitHub Actions<br/>tests, UI build, helm lint,<br/>e2e on kind with 8 real failures,<br/>images + chart to GHCR,<br/>model benchmark gate"]
+
+  subgraph K8S["Kubernetes cluster (k3s locally, any conformant cluster)"]
+    direction TB
+    WL["Workloads being watched<br/>Events: FirstCallDiagnosis<br/>(kubectl describe shows it)"]
+    subgraph FC["FirstCall (Helm chart)"]
+      direction TB
+      API["API (FastAPI)<br/>watcher + worker pool<br/>read-only ServiceAccount<br/>+ events/create"]
+      RED["Redactor<br/>keys, JWTs, tokens,<br/>credentials, emails, IPs"]
+      DB[("SQLite<br/>incidents, timeline")]
+      UI["Web console (Next.js)"]
+    end
+    subgraph MON["Monitoring"]
+      direction TB
+      PROM["Prometheus<br/>ServiceMonitor + rules"]
+      AM["Alertmanager<br/>pod alerts in 1-2 min"]
+      GRAF["Grafana<br/>cost and latency per model"]
+    end
+  end
+
+  LLM["Open-weight model<br/>OpenAI-compatible API<br/>(Token Factory, vLLM, Ollama)<br/>redacted context only"]
+  CHAT["Telegram / Slack<br/>alerts with buttons"]
+
+  CI -- "helm install" --> FC
+  WL -- "read" --> API
+  API -- "Kubernetes Event" --> WL
+  API --> RED
+  RED -- "HTTPS, redacted:<br/>trust boundary" --> LLM
+  API --> DB
+  UI --> API
+  PROM -- "scrape /metrics" --> API
+  AM -- "webhook" --> API
+  PROM --> GRAF
+  API --> CHAT
+
+  style FC fill:#eef5ff,stroke:#2b5cab,stroke-width:2px
+  style LLM fill:#fff1d6,stroke:#c77700,stroke-dasharray: 5 3
+  style RED fill:#e6f6e6,stroke:#2e7d32
+
+  click CI href "https://github.com/adam-bouafia/firstcall/tree/master/.github/workflows" _blank
+  click API href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/engine.py" _blank
+  click RED href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/redact.py" _blank
+  click DB href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/store.py" _blank
+  click UI href "https://github.com/adam-bouafia/firstcall/tree/master/frontend" _blank
+  click WL href "https://github.com/adam-bouafia/firstcall/tree/master/scenarios" _blank
+  click PROM href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/metrics.py" _blank
+  click AM href "https://github.com/adam-bouafia/firstcall/blob/master/deploy/monitoring/kube-prometheus-stack.yaml" _blank
+  click GRAF href "https://github.com/adam-bouafia/firstcall/tree/master/deploy/monitoring" _blank
+  click LLM href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/llm/client.py" _blank
+  click CHAT href "https://github.com/adam-bouafia/firstcall/blob/master/backend/app/telegram.py" _blank
