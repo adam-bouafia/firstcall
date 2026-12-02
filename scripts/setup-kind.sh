@@ -18,7 +18,9 @@ kubectl -n kube-system patch deploy metrics-server --type=json \
   -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]' 2>/dev/null || true
 
 echo "== pre-pull busybox so scenarios break for the right reason, not a slow pull"
-docker pull -q busybox:1.36 >/dev/null 2>&1 && kind load docker-image busybox:1.36 --name firstcall || true
+for n in $(kind get nodes --name firstcall); do
+  docker exec "$n" ctr -n k8s.io images pull docker.io/library/busybox:1.36 >/dev/null || true
+done
 
 echo "== scenarios"
 kubectl apply -f scenarios/manifests/

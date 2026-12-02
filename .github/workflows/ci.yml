@@ -64,8 +64,12 @@ jobs:
         run: |
           docker build -t firstcall-backend:ci -f backend/Dockerfile .
           docker build -t firstcall-frontend:ci frontend
-          docker pull -q busybox:1.36
-          kind load docker-image firstcall-backend:ci firstcall-frontend:ci busybox:1.36 --name firstcall
+          kind load docker-image firstcall-backend:ci firstcall-frontend:ci --name firstcall
+          # busybox is pulled inside each node: kind load fails on multi-platform images
+          # pulled by Docker's containerd image store ("content digest not found").
+          for n in $(kind get nodes --name firstcall); do
+            docker exec "$n" ctr -n k8s.io images pull docker.io/library/busybox:1.36 >/dev/null
+          done
       - name: break the cluster (every scenario)
         run: ./scripts/break.sh all
       - name: helm install FirstCall
