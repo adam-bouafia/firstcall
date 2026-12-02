@@ -1,5 +1,7 @@
 # FirstCall
 
+**Read online:** [adam-bouafia.github.io/firstcall](https://adam-bouafia.github.io/firstcall/)
+
 The first responder for Kubernetes incidents.
 
 FirstCall runs inside your cluster and watches your workloads. When one breaks, it collects what
